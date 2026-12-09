@@ -277,14 +277,14 @@ export default function SuperAdminPage() {
     >
       <div className="space-y-6">
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
         {message && (
-          <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{message}</span>
           </div>
         )}
@@ -510,100 +510,221 @@ export default function SuperAdminPage() {
           </div>
         )}
 
-        {tab === 'MERCHANTS_AGENTS' && (
-          <div className="space-y-6">
-            <div className="grid lg:grid-cols-2 gap-6">
-              <div className="dp-card p-5 space-y-3">
-                <h3 className="font-bold text-sm">Merchants</h3>
-                <div className="divide-y divide-[var(--dp-border)] text-xs">
-                  {merchants.map((m) => (
-                    <div key={m.merchant_id} className="py-2.5 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="font-bold">{m.business_name} ({m.merchant_code})</div>
-                        <div className="text-[10px] text-[var(--dp-muted)]">
-                          {m.phone_number} • Balance: {formatMoney(m.wallet_balance || 0)} • {m.verification_status}
+        {tab === 'MERCHANTS_AGENTS' && (() => {
+          const pendingMerchants = merchants.filter((m) => m.verification_status === 'PENDING');
+          const managedMerchants = merchants.filter((m) => m.verification_status !== 'PENDING');
+          const pendingAgents = agents.filter((a) => a.verification_status === 'PENDING');
+          const managedAgents = agents.filter((a) => a.verification_status !== 'PENDING');
+
+          const statusBadge = (status: string) => {
+            if (status === 'APPROVED') {
+              return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+            }
+            if (status === 'PENDING') {
+              return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+            }
+            return 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30';
+          };
+
+          return (
+            <div className="space-y-6">
+              {/* Pending Approval Queue (Items move out as soon as Approved/Rejected) */}
+              {(pendingMerchants.length > 0 || pendingAgents.length > 0) && (
+                <div className="dp-card p-5 border-l-4 border-l-amber-500 space-y-4">
+                  <h3 className="font-bold text-sm flex items-center gap-2">
+                    <span>Pending Approvals Queue</span>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">
+                      {pendingMerchants.length + pendingAgents.length} pending
+                    </span>
+                  </h3>
+                  <div className="divide-y divide-[var(--dp-border)] text-xs">
+                    {pendingMerchants.map((m) => (
+                      <div key={m.merchant_id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold flex items-center gap-2">
+                            <span>{m.business_name} ({m.merchant_code})</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2136E]/15 text-[#E2136E]">
+                              MERCHANT
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[var(--dp-muted)]">
+                            {m.phone_number} • Category: {m.category}
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button
+                            onClick={() => setMerchantStatus(m.merchant_id, 'APPROVED')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => setMerchantStatus(m.merchant_id, 'REJECTED')}
+                            className="px-3 py-1.5 rounded-lg border border-red-400 text-red-500 hover:bg-red-500/10 font-bold"
+                          >
+                            Reject
+                          </button>
                         </div>
                       </div>
-                      <div className="flex gap-1">
-                        <button
-                          onClick={() => setMerchantStatus(m.merchant_id, 'APPROVED')}
-                          className="px-2 py-1 rounded bg-emerald-600 text-white font-bold"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => setMerchantStatus(m.merchant_id, 'SUSPENDED')}
-                          className="px-2 py-1 rounded border border-red-300 text-red-600 font-bold"
-                        >
-                          Suspend
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="dp-card p-5 space-y-3">
-                <h3 className="font-bold text-sm">Agents</h3>
-                <div className="divide-y divide-[var(--dp-border)] text-xs">
-                  {agents.map((a) => (
-                    <div key={a.agent_id} className="py-2.5 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="font-bold">{a.full_name} ({a.agent_code})</div>
-                        <div className="text-[10px] text-[var(--dp-muted)]">
-                          {a.location} • Liquidity: {formatMoney(a.wallet_balance || 0)} • {a.verification_status}
+                    ))}
+                    {pendingAgents.map((a) => (
+                      <div key={a.agent_id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold flex items-center gap-2">
+                            <span>{a.full_name} ({a.agent_code})</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-500">
+                              AGENT
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[var(--dp-muted)]">
+                            {a.location} • {a.phone_number}
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button
+                            onClick={() => setAgentStatus(a.agent_id, 'APPROVED')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => setAgentStatus(a.agent_id, 'REJECTED')}
+                            className="px-3 py-1.5 rounded-lg border border-red-400 text-red-500 hover:bg-red-500/10 font-bold"
+                          >
+                            Reject
+                          </button>
                         </div>
                       </div>
-                      <div className="flex gap-1">
-                        <button
-                          onClick={() => setAgentStatus(a.agent_id, 'APPROVED')}
-                          className="px-2 py-1 rounded bg-emerald-600 text-white font-bold"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => setAgentStatus(a.agent_id, 'SUSPENDED')}
-                          className="px-2 py-1 rounded border border-red-300 text-red-600 font-bold"
-                        >
-                          Suspend
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="dp-card p-5 space-y-3">
-              <h3 className="font-bold text-sm">Merchant Settlement Queue</h3>
-              <div className="divide-y divide-[var(--dp-border)] text-xs">
-                {settlements.map((s) => (
-                  <div key={s.settlement_id} className="py-2.5 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold">{s.business_name} ({s.merchant_code})</div>
-                      <div className="text-[10px] text-[var(--dp-muted)]">
-                        {s.bank_name} • {s.account_number}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-extrabold tabular-nums">{formatMoney(s.net_amount)}</span>
-                      {s.status === 'PENDING' ? (
-                        <button
-                          onClick={() => settleMerchant(s.settlement_id)}
-                          className="px-3 py-1.5 rounded-lg bg-[#E2136E] text-white font-bold"
-                        >
-                          Process Settlement
-                        </button>
-                      ) : (
-                        <span className="font-bold text-emerald-600">{s.status}</span>
-                      )}
-                    </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+              )}
+
+              <div className="grid lg:grid-cols-2 gap-6">
+                <div className="dp-card p-5 space-y-3">
+                  <h3 className="font-bold text-sm">
+                    Managed Merchants ({managedMerchants.length})
+                  </h3>
+                  {managedMerchants.length === 0 ? (
+                    <p className="text-xs text-[var(--dp-muted)]">No reviewed merchants yet.</p>
+                  ) : (
+                    <div className="divide-y divide-[var(--dp-border)] text-xs">
+                      {managedMerchants.map((m) => (
+                        <div key={m.merchant_id} className="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold flex items-center gap-2">
+                              <span>{m.business_name} ({m.merchant_code})</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadge(m.verification_status)}`}>
+                                {m.verification_status}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-[var(--dp-muted)] mt-0.5">
+                              {m.phone_number} • Balance: {formatMoney(m.wallet_balance || 0)}
+                            </div>
+                          </div>
+                          <div className="flex gap-1.5 shrink-0">
+                            {m.verification_status === 'APPROVED' ? (
+                              <button
+                                onClick={() => setMerchantStatus(m.merchant_id, 'SUSPENDED')}
+                                className="px-2.5 py-1 rounded-lg border border-red-400 text-red-500 hover:bg-red-500/10 font-bold"
+                              >
+                                Suspend
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => setMerchantStatus(m.merchant_id, 'APPROVED')}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                              >
+                                Reactivate
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="dp-card p-5 space-y-3">
+                  <h3 className="font-bold text-sm">
+                    Managed Agents ({managedAgents.length})
+                  </h3>
+                  {managedAgents.length === 0 ? (
+                    <p className="text-xs text-[var(--dp-muted)]">No reviewed agents yet.</p>
+                  ) : (
+                    <div className="divide-y divide-[var(--dp-border)] text-xs">
+                      {managedAgents.map((a) => (
+                        <div key={a.agent_id} className="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-bold flex items-center gap-2">
+                              <span>{a.full_name} ({a.agent_code})</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadge(a.verification_status)}`}>
+                                {a.verification_status}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-[var(--dp-muted)] mt-0.5">
+                              {a.location} • Liquidity: {formatMoney(a.wallet_balance || 0)}
+                            </div>
+                          </div>
+                          <div className="flex gap-1.5 shrink-0">
+                            {a.verification_status === 'APPROVED' ? (
+                              <button
+                                onClick={() => setAgentStatus(a.agent_id, 'SUSPENDED')}
+                                className="px-2.5 py-1 rounded-lg border border-red-400 text-red-500 hover:bg-red-500/10 font-bold"
+                              >
+                                Suspend
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => setAgentStatus(a.agent_id, 'APPROVED')}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                              >
+                                Reactivate
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="dp-card p-5 space-y-3">
+                <h3 className="font-bold text-sm">Merchant Settlement Queue</h3>
+                {settlements.length === 0 ? (
+                  <p className="text-xs text-[var(--dp-muted)]">No settlement requests yet.</p>
+                ) : (
+                  <div className="divide-y divide-[var(--dp-border)] text-xs">
+                    {settlements.map((s) => (
+                      <div key={s.settlement_id} className="py-2.5 flex items-center justify-between">
+                        <div>
+                          <div className="font-bold">{s.business_name} ({s.merchant_code})</div>
+                          <div className="text-[10px] text-[var(--dp-muted)]">
+                            {s.bank_name} • {s.account_number}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-extrabold tabular-nums">{formatMoney(s.net_amount)}</span>
+                          {s.status === 'PENDING' ? (
+                            <button
+                              onClick={() => settleMerchant(s.settlement_id)}
+                              className="px-3 py-1.5 rounded-lg bg-[#E2136E] text-white font-bold"
+                            >
+                              Process Settlement
+                            </button>
+                          ) : (
+                            <span className="font-bold text-emerald-600">{s.status}</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {tab === 'TRANSACTIONS' && (
           <div className="dp-card p-5 space-y-4">

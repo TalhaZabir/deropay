@@ -9,7 +9,7 @@ services:
     name: deropay-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build:shared && npm run build:api
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:api
     startCommand: node apps/api/dist/database/run-migrations.js && if [ "$DEMO_MODE" = "true" ]; then node apps/api/dist/database/seeds/dev-demo-seed.js; fi && node apps/api/dist/main.js
     healthCheckPath: /api/v1/health
     envVars:
