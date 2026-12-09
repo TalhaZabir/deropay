@@ -1,0 +1,41 @@
+databases:
+  - name: deropay-postgres
+    plan: free
+    databaseName: deropay_db
+    user: deropay
+
+services:
+  - type: web
+    name: deropay-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:shared && npm run build:api
+    startCommand: node apps/api/dist/database/run-migrations.js && if [ "$DEMO_MODE" = "true" ]; then node apps/api/dist/database/seeds/dev-demo-seed.js; fi && node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: deropay-postgres
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: QR_HMAC_SECRET
+        generateValue: true
+      - key: FIELD_ENCRYPTION_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOW_DEMO_SEED
+        value: "true"
+      - key: BANK_ADAPTER_MODE
+        value: SANDBOX
+      - key: TELCO_ADAPTER_MODE
+        value: SANDBOX
+      - key: BILLER_ADAPTER_MODE
+        value: SANDBOX
+      - key: CORS_ORIGIN
+        value: https://*.vercel.app,http://localhost:3000,http://localhost:3100

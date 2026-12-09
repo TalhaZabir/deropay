@@ -1,0 +1,28 @@
+{
+  "name": "deropay-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeroPay — Modern Mobile Financial Services (MFS) Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@deropay/api run start:dev",
+    "dev:web": "npm --workspace=@deropay/web run dev",
+    "build:shared": "npm --workspace=@deropay/shared run build",
+    "build:api": "npm --workspace=@deropay/api run build",
+    "build:web": "npm --workspace=@deropay/web run build",
+    "build": "npm run build:shared && npm run build:api && npm run build:web",
+    "typecheck": "npm --workspace=@deropay/web run typecheck",
+    "test:api": "npm --workspace=@deropay/api run test",
+    "test": "npm run test:api",
+    "migrate": "npm --workspace=@deropay/api run db:migrate",
+    "seed": "npm --workspace=@deropay/api run db:seed",
+    "docker:up": "docker compose -f infra/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infra/docker-compose.yml down"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

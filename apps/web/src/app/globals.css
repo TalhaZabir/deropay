@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --dp-primary: #E2136E;
+  --dp-primary-dark: #B80D3E;
+  --dp-primary-soft: #FDF2F6;
+  --dp-bg: #F8F9FB;
+  --dp-surface: #FFFFFF;
+  --dp-text: #18181B;
+  --dp-muted: #6B7280;
+  --dp-border: #E5E7EB;
+}
+
+html.dark {
+  --dp-primary: #F43F7A;
+  --dp-primary-dark: #E2136E;
+  --dp-primary-soft: #2D121D;
+  --dp-bg: #0C0D12;
+  --dp-surface: #16181F;
+  --dp-text: #F9FAFB;
+  --dp-muted: #9CA3AF;
+  --dp-border: #272A34;
+}
+
+body {
+  background-color: var(--dp-bg);
+  color: var(--dp-text);
+  font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-gradient {
+  background: linear-gradient(135deg, #E2136E 0%, #D1124B 55%, #9E0B34 100%);
+}
+
+.dp-card {
+  background-color: var(--dp-surface);
+  border: 1px solid var(--dp-border);
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px -2px rgba(24, 24, 27, 0.05);
+}

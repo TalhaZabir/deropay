@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: deropay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: deropay
+      POSTGRES_PASSWORD: deropay_dev_secret
+      POSTGRES_DB: deropay_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - deropay_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deropay -d deropay_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: deropay-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - deropay_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: deropay-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      APP_PORT: 4000
+      DATABASE_URL: postgresql://deropay:deropay_dev_secret@postgres:5432/deropay_db
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: change_me_dev_access_secret_at_least_32_chars_long
+      JWT_REFRESH_SECRET: change_me_dev_refresh_secret_at_least_32_chars_long
+      QR_HMAC_SECRET: change_me_dev_qr_hmac_secret_at_least_32_chars_long
+      FIELD_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      CORS_ORIGIN: http://localhost:3100,http://localhost:3000
+      ALLOW_DEMO_SEED: "true"
+      BANK_ADAPTER_MODE: SANDBOX
+      TELCO_ADAPTER_MODE: SANDBOX
+      BILLER_ADAPTER_MODE: SANDBOX
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    container_name: deropay-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+    ports:
+      - "3100:3000"
+
+volumes:
+  deropay_pgdata:
+  deropay_redisdata:

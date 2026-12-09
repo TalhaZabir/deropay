@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" width="420" height="120" role="img" aria-label="DeroPay Full Logo">
+  <defs>
+    <linearGradient id="dpMarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2136E" />
+      <stop offset="55%" stop-color="#D1124B" />
+      <stop offset="100%" stop-color="#9E0B34" />
+    </linearGradient>
+  </defs>
+
+  <!-- Brand Mark -->
+  <g transform="translate(10, 10) scale(0.78125)">
+    <rect x="6" y="6" width="116" height="116" rx="30" ry="30" fill="url(#dpMarkGrad)" />
+    <rect x="10" y="10" width="108" height="108" rx="26" ry="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5" />
+    <path
+      d="M38 30 H65 C84.33 30 98 43.67 98 64 C98 84.33 84.33 98 65 98 H38 C34.69 98 32 95.31 32 92 V36 C32 32.69 34.69 30 38 30 Z M48 44 V84 H64 C75.6 84 82 75.8 82 64 C82 52.2 75.6 44 64 44 H48 Z"
+      fill="#FFFFFF"
+      fill-rule="evenodd"
+    />
+    <path d="M54 54 L68 64 L54 74 V67.5 L60.5 64 L54 60.5 Z" fill="#FFFFFF" />
+    <circle cx="48" cy="64" r="3.5" fill="#E2136E" />
+  </g>
+
+  <!-- Wordmark -->
+  <text x="128" y="69" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2" fill="#18181B">
+    Dero<tspan fill="#E2136E">Pay</tspan>
+  </text>
+  <text x="130" y="92" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.4" fill="#6B7280">
+    DIGITAL FINANCIAL SERVICES
+  </text>
+</svg>
